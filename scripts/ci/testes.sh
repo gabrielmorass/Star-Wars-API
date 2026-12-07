@@ -16,4 +16,6 @@ npm test -- --ci "$@"
 [ -s relatorios/junit.xml ] || falhar "JUnit não gerado em api/relatorios/junit.xml"
 [ -s coverage/lcov-report/index.html ] || falhar "HTML de cobertura não gerado em api/coverage/lcov-report/"
 [ -s coverage/lcov.info ] || falhar "LCOV não gerado em api/coverage/lcov.info"
-ok "testes aprovados e relatórios disponíveis para o Jenkins"
+cd "$RAIZ_REPO/scripts/ci"
+npm test -- --ci
+ok "testes aprovados, cobertura acima do mínimo e relatórios disponíveis para o Jenkins"

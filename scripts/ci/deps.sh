@@ -43,3 +43,11 @@ else
 fi
 
 ok "dependências instaladas"
+
+log "instalando dependências dos testes dos scripts de CI"
+if [ -f "scripts/ci/package-lock.json" ]; then
+  ( cd scripts/ci && npm ci --no-audit --no-fund )
+else
+  aviso "scripts/ci/package-lock.json não encontrado; usando 'npm install'."
+  ( cd scripts/ci && npm install --no-audit --no-fund )
+fi
