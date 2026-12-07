@@ -21,7 +21,7 @@ Quatro containers: site, BFF, cache e servidor de integração contínua.
 
 ```bash
 cp .env.example .env     # copie e preencha; o .env nunca é versionado
-docker compose up -d --build
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
 ```
 
 Pronto. O site fica em **http://localhost:8080**. Os detalhes estão em [🐳 Ambiente com Docker](#-ambiente-com-docker), logo abaixo.
@@ -127,7 +127,7 @@ Para só abrir o site, os padrões bastam. Duas variáveis merecem atenção:
 ### Subir, conferir e derrubar
 
 ```bash
-docker compose up -d --build        # sobe os quatro
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build  # sobe os quatro com a api local
 docker compose ps                   # os quatro devem ficar "healthy"
 docker compose logs -f api          # acompanha um serviço
 docker compose down                 # derruba, PRESERVANDO os volumes
@@ -680,7 +680,7 @@ Bloco D (orquestração): Docker Compose, cache Redis, smoke test e INFRA.md. Us
 > "Contexto: sou a Samile, Bloco D do projeto S07 NP2, Uso Windows com PowerShell e Docker Desktop. O repositório é gabrielmorass/Star-Wars-API e ainda não tem docker-compose.yml na main.
 > me passa o arquivo completo, os comandos de validação (config, up, ps, down) com o resultado esperado de cada um , e o comando de commit."
 
-Resultado: Compose, rede, volumes e redis (infra(compose): adiciona rede codex-net, volumes e serviço redis com healthcheck) Arquivo: docker-compose.yml (raiz). Pedi ajuda com o passo a passo de cada commit do compose e o arquivo do primeiro. A IA propôs dividir o compose em quatro commits (redis, api e web, jenkins, override) e escreveu o primeiro: rede codex-net (bridge), volumes jenkins_home e redis_data, e o serviço redis (redis:7-alpine, appendonly yes, healthcheck com redis-cli ping a cada 10 s, reinício unless-stopped). Eu rodei a validação depois do commit: docker compose config, up -d redis e ps, que mostrou Up 12 seconds (healthy). Um commit vazio ficou no histórico antes desse, e a decisão foi não reescrever o histórico e usar Squash and merge no PR.
+Resultado: Compose, rede, volumes e redis (infra(compose): adiciona rede codex-net, volumes e serviço redis com healthcheck) Arquivo: docker-compose.yml (raiz). Pedi ajuda com o passo a passo de cada commit do compose e o arquivo do primeiro. A IA propôs dividir o compose em quatro commits (redis, api e web, jenkins, desenvolvimento) e escreveu o primeiro: rede codex-net (bridge), volumes jenkins_home e redis_data, e o serviço redis (redis:7-alpine, appendonly yes, healthcheck com redis-cli ping a cada 10 s, reinício unless-stopped). Eu rodei a validação depois do commit: docker compose config, up -d redis e ps, que mostrou Up 12 seconds (healthy). Um commit vazio ficou no histórico antes desse, e a decisão foi não reescrever o histórico e usar Squash and merge no PR.
 
 **Prompt 2: Smoke test para validar uma segunda cópia do ambiente dentro do Jenkins**
 

@@ -1,0 +1,8 @@
+# Desenvolvimento: a api e construida localmente em vez de puxada do Hub.
+# Combine explicitamente com o compose principal para usar o build local:
+# docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
+
+services:
+  api:
+    build: ./api
+    image: codex-api:dev

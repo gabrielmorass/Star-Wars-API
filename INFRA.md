@@ -84,7 +84,7 @@ Requisitos: Git e Docker Desktop abertos, com o motor rodando.
 git clone https://github.com/gabrielmorass/Star-Wars-API.git
 cd Star-Wars-API
 cp .env.example .env
-docker compose up -d --build
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
 docker compose ps
 ```
 
@@ -96,19 +96,21 @@ O `ps` deve mostrar os quatro serviços como `healthy`. O Jenkins é o mais lent
 
 ## Dois modos de imagem para a api
 
-O compose principal usa `image:` para a api, ou seja, puxa do Docker Hub a imagem que o pipeline publicou. O arquivo `docker-compose.override.yml` é lido automaticamente e troca isso por um build local de `./api`, útil enquanto se mexe no código.
+O compose principal usa `image:` para a api, ou seja, puxa do Docker Hub a imagem que o pipeline publicou. Para desenvolver a api localmente, combine explicitamente `docker-compose.yml` com `docker-compose.dev.yml`; esse segundo arquivo troca a imagem por um build local de `./api`.
 
 | Comando | A api vem de |
 |---|---|
-| `docker compose up -d --build` | build local (override aplicado) |
+| `docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build` | build local |
 | `docker compose -f docker-compose.yml up -d` | Docker Hub (`DOCKERHUB_USER`/codex-estelar-api:`API_TAG`) |
 
 Para subir uma tag específica publicada pelo pipeline, use o sha curto do commit: `API_TAG=<sha> docker compose -f docker-compose.yml up -d`.
 
+`docker compose config` usa somente o arquivo principal, pois o arquivo de desenvolvimento tem nome explícito e não é carregado automaticamente.
+
 ## Comandos do dia a dia
 
 ```
-docker compose up -d --build          # subir (reconstrói o que mudou)
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build  # subir com a api local
 docker compose ps                     # estado e saúde
 docker compose logs -f api            # logs de um serviço (troque o nome)
 docker compose logs --tail 50 jenkins # últimas linhas
@@ -133,7 +135,7 @@ Derrubar e subir os containers não perde nada. Teste feito com o Redis: depois 
 curl http://localhost:3000/api/vehicles
 docker compose exec redis redis-cli ttl codex:vehicles
 docker compose down
-docker compose up -d
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
 docker compose exec redis redis-cli ttl codex:vehicles
 ```
 
@@ -162,7 +164,7 @@ Verificado com `docker compose stop redis`: a rota continuou respondendo `200`, 
 
 Resultados de testes feitos com o compose completo:
 
-- `docker compose up -d --build` (com a api construída localmente pelo override): redis, api, web e jenkins ficaram `healthy`. `http://localhost:8080/` e `http://localhost:8080/api/health` responderam `200`; o segundo passa pelo nginx até a api, o que valida o `proxy_pass` para `api:3000`.
+- `docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build` (com a api construída localmente): redis, api, web e jenkins ficaram `healthy`. `http://localhost:8080/` e `http://localhost:8080/api/health` responderam `200`; o segundo passa pelo nginx até a api, o que valida o `proxy_pass` para `api:3000`.
 - `SMOKE_DEV=1 bash scripts/ci/smoke.sh`: as quatro verificações passaram (web alcança a api na rede, proxy do nginx, rota `/api/vehicles` com `name` no corpo, `PONG` do Redis) e o ambiente foi derrubado no final.
 - Modo Docker Hub (`docker compose -f docker-compose.yml up -d`): só funciona depois que o estágio Publicar do pipeline enviar a imagem para o Hub (o `publicar.sh` publica o sha do commit, o número do build e `latest`). Antes disso, o `pull` falha com `pull access denied`. Para rodar o smoke sem depender do Hub, use `SMOKE_DEV=1`.
 

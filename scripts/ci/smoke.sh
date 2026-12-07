@@ -17,7 +17,7 @@
 # brigar com o ambiente de desenvolvimento.
 #
 # Variáveis opcionais:
-#   SMOKE_DEV=1        usa também o docker-compose.override.yml (api com build local)
+#   SMOKE_DEV=1        usa também o docker-compose.dev.yml (api com build local)
 #   SMOKE_ROTA         rota real a conferir (padrão: /api/vehicles)
 #   SMOKE_ESPERADO     trecho que precisa aparecer no corpo da rota (padrão: name)
 #   SMOKE_ESPERA       segundos de espera pelos healthchecks (padrão: 180)
@@ -46,8 +46,8 @@ docker compose version >/dev/null 2>&1 || falhar "plugin 'docker compose' não e
 
 COMPOSE=(docker compose -p "$PROJETO" -f docker-compose.yml)
 if [ "${SMOKE_DEV:-0}" = "1" ]; then
-  COMPOSE+=(-f docker-compose.override.yml)
-  aviso "SMOKE_DEV=1: a api será construída localmente (override)"
+  COMPOSE+=(-f docker-compose.dev.yml)
+  aviso "SMOKE_DEV=1: a api será construída localmente (modo de desenvolvimento)"
 fi
 
 # --- limpeza garantida ----------------------------------------------------
