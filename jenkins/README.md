@@ -50,7 +50,7 @@ O job **`codex-estelar-np2`** já deve estar lá. Se estiver, o JCasC funcionou.
 > **Por que `up -d --build jenkins` e não só `up -d`.** O `docker-compose.yml`
 > é único e traz os quatro serviços. Nomeando o serviço, sobe só o Jenkins —
 > útil quando se quer trabalhar no pipeline sem levantar o ambiente inteiro.
-> Para subir tudo, `docker compose up -d` sem argumento.
+> Para subir tudo com a api local, `docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build`.
 >
 > O antigo `docker-compose.jenkins.yml` foi apagado em 10/11, quando o compose
 > definitivo chegou. O volume continua sendo o mesmo (`codex_jenkins_home`),
