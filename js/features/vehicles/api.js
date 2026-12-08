@@ -1,9 +1,10 @@
-import { BASE_URL, fetchJSON } from "../../core/api.js";
+import { API_BASE } from "../../config.js";
+import { fetchJSON } from "../../core/api.js";
 
 export function getStarships() {
-  return fetchJSON(`${BASE_URL}/starships`);
+  return fetchJSON(`${API_BASE}/starships`);
 }
 
 export function getVehicles() {
-  return fetchJSON(`${BASE_URL}/vehicles`);
+  return fetchJSON(`${API_BASE}/vehicles`);
 }
