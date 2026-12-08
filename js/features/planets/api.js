@@ -1,7 +1,9 @@
-import { BASE_URL, fetchJSON } from "../../core/api.js";
+import { API_BASE } from "../../config.js";
+import { fetchJSON } from "../../core/api.js";
+import { viaBff } from "../people/api.js";
 
 export function getPlanets() {
-  return fetchJSON(`${BASE_URL}/planets`);
+  return fetchJSON(`${API_BASE}/planets`);
 }
 
 /**
@@ -19,7 +21,7 @@ export async function getPlanetSpecies(planet) {
   }
 
   const residents = await Promise.all(
-    planet.residents.map((url) => fetchJSON(url).catch(() => null))
+    planet.residents.map((url) => fetchJSON(viaBff(url)).catch(() => null))
   );
 
   const speciesUrls = new Set();
@@ -35,7 +37,7 @@ export async function getPlanetSpecies(planet) {
   });
 
   const speciesList = await Promise.all(
-    [...speciesUrls].map((url) => fetchJSON(url).catch(() => null))
+    [...speciesUrls].map((url) => fetchJSON(viaBff(url)).catch(() => null))
   );
 
   const names = speciesList.filter(Boolean).map((s) => s.name);
@@ -55,7 +57,7 @@ export async function getPlanetFilms(planet) {
   if (!planet.films || planet.films.length === 0) return [];
 
   const films = await Promise.all(
-    planet.films.map((url) => fetchJSON(url).catch(() => null))
+    planet.films.map((url) => fetchJSON(viaBff(url)).catch(() => null))
   );
 
   return films
